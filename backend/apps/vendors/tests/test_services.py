@@ -1,8 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 
-from django.test.testcases import TestCase
-
+from django.contrib.auth.models import AnonymousUser
 
 from apps.accounts.models import User
 from apps.vendors.models import VendorProfile
@@ -136,4 +135,13 @@ class VendorServiceTests(TestCase):
             suspend_vendor(
                 profile_id=self.profile.pk,
                 actor=self.admin_user,
+            )
+
+    def test_unauthenticated_user_cannot_create_vendor_profile(self):
+        with self.assertRaises(ValidationError):
+            create_vendor_profile(
+                user=AnonymousUser(),
+                business_name="Invalid Business",
+                contact_name="Invalid Contact",
+                phone="+2348000000000",
             )

@@ -31,7 +31,12 @@ def create_vendor_profile(
 ):
     """Create a vendor profile for a VENDOR account."""
 
-    if user.role != User.Role.VENDOR:
+    if not getattr(user, "is_authenticated", False):
+        raise ValidationError(
+            "An authenticated user is required to create a vendor profile."
+        )
+
+    if getattr(user, "role", None) != User.Role.VENDOR:
         raise ValidationError(
             "Only accounts with the VENDOR role can create vendor profiles."
         )
